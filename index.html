@@ -3,37 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crypto Feature Signal Provider (JS)</title>
+    <title>DIG Bot: Public Signal Generator (Client-Side)</title>
     <style>
+        /* --- CSS STYLES --- */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1a1a2e;
+            background-color: #12121d;
             color: #e0e0ff;
             margin: 0;
             padding: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            min-height: 100vh;
         }
         .container {
-            background-color: #2a2a4a;
+            background-color: #1e1e3f;
             padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-            width: 90%;
-            max-width: 900px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 255, 153, 0.2);
+            width: 95%;
+            max-width: 1000px;
         }
         h1 {
             text-align: center;
-            color: #ffc759;
+            color: #00ff99;
             margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(0, 255, 153, 0.6);
         }
         .input-group {
             display: flex;
-            gap: 15px;
-            margin-bottom: 25px;
+            gap: 20px;
+            margin-bottom: 30px;
             flex-wrap: wrap;
             justify-content: center;
+            padding: 15px;
+            border: 1px dashed #4a4a7a;
+            border-radius: 8px;
         }
         .input-field {
             display: flex;
@@ -43,129 +49,169 @@
         label {
             margin-bottom: 5px;
             font-weight: bold;
-            color: #bbb;
+            color: #b0b0d0;
         }
         input[type="text"], select {
             padding: 10px;
-            border: 1px solid #4a4a6a;
+            border: 2px solid #4a4a7a;
             border-radius: 5px;
-            background-color: #1a1a3a;
-            color: #e0e0ff;
+            background-color: #0d0d23;
+            color: #ffffff;
             font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: #00ff99;
+            outline: none;
         }
         button {
-            padding: 12px 25px;
-            background-color: #ffc759;
-            color: #1a1a2e;
+            padding: 12px 30px;
+            background-color: #00ff99;
+            color: #12121d;
             border: none;
             border-radius: 5px;
             cursor: pointer;
             font-size: 18px;
-            transition: background-color 0.3s;
-            align-self: flex-end;
+            transition: background-color 0.3s, transform 0.1s;
+            align-self: center;
+            margin-top: 10px;
         }
         button:hover {
-            background-color: #e0b243;
+            background-color: #00cc77;
+            transform: translateY(-2px);
         }
-        .results-area {
-            margin-top: 30px;
-            border-top: 2px solid #4a4a6a;
-            padding-top: 20px;
-        }
-        .signal-card {
-            background-color: #3c3c6a;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            border-left: 5px solid;
-            transition: transform 0.3s;
-        }
-        .signal-card.LONG { border-left-color: #4caf50; }
-        .signal-card.SHORT { border-left-color: #f44336; }
-        .signal-card.NEUTRAL { border-left-color: #ff9800; }
-
-        .signal-card h3 { margin-top: 0; }
-        .details p { margin: 5px 0; font-size: 1.1em; }
-        .detail-label { font-weight: bold; color: #bbb; display: inline-block; width: 100px;}
         #status {
             text-align: center;
             margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 5px;
             font-size: 1.1em;
-            color: #999;
+            transition: background-color 0.5s;
+        }
+        .results-area {
+            margin-top: 30px;
+            border-top: 2px solid #4a4a7a;
+            padding-top: 20px;
+        }
+        .signal-card {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s ease-in-out;
+        }
+        .signal-card.BUY { 
+            background-color: #153a20; 
+            border-left: 6px solid #4CAF50; 
+            animation: pulse-green 2s infinite alternate;
+        }
+        .signal-card.SELL { 
+            background-color: #3a1515; 
+            border-left: 6px solid #F44336; 
+            animation: pulse-red 2s infinite alternate;
+        }
+        .signal-card.NEUTRAL { 
+            background-color: #2a2a4a; 
+            border-left: 6px solid #FF9800; 
+        }
+        .signal-card h3 { margin-top: 0; font-size: 1.6em; }
+        .details p { margin: 8px 0; font-size: 1.1em; }
+        .detail-label { font-weight: bold; color: #a0a0c0; display: inline-block; width: 120px; }
+
+        @keyframes pulse-green {
+            from { box-shadow: 0 0 15px #4CAF50; }
+            to { box-shadow: 0 0 30px #4CAF50; }
+        }
+        @keyframes pulse-red {
+            from { box-shadow: 0 0 15px #F44336; }
+            to { box-shadow: 0 0 30px #F44336; }
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h1>🌐 Crypto Feature Signal Generator</h1>
-        <p id="status">Loading data and ready...</p>
+        <h1>🔥 DIG Bot: Public Signal Generator</h1>
+        <p>Leveraging Public Binance Data &amp;amp; Yahoo Sentiment for 1-Minute Signals.</p>
 
         <div class="input-group">
             <div class="input-field">
-                <label for="symbol">Crypto Symbol (e.g., BTCUSDT):</label>
+                <label for="apiKey">Binance API Key (Optional - Public API):</label>
+                <input type="text" id="apiKey" value="[Public Key - Leave Blank for Basic]" title="This key is used if you add private endpoints later.">
+            </div>
+            <div class="input-field">
+                <label for="apiSecret">Binance Secret (Optional - Public API):</label>
+                <input type="text" id="apiSecret" value="[Public Secret - Leave Blank for Basic]" title="This secret is used if you add private endpoints later.">
+            </div>
+            <div class="input-field">
+                <label for="symbol">Trading Pair (Binance):</label>
                 <input type="text" id="symbol" value="BTCUSDT">
             </div>
             <div class="input-field">
-                <label for="timeframe">Timeframe (e.g., 5m):</label>
-                <select id="timeframe">
-                    <option value="1m">1 Minute</option>
-                    <option value="5m" selected>5 Minute</option>
-                    <option value="15m">15 Minute</option>
-                </select>
+                <label for="macroTicker">Macro Indicator (Yahoo):</label>
+                <input type="text" id="macroTicker" value="^GSPC">
             </div>
-            <div class="input-field">
-                <label for="macroTicker">Macro Ticker (e.g., ^GSPC for S&P 500):</label>
-                <input type="text" id="macroTicker" value="DXY"> 
-                <!-- DXY is often used, but requires specific data retrieval -->
-            </div>
-            <button onclick="runAnalysis()">GENERATE SIGNALS</button>
         </div>
 
+        <button onclick="runAnalysis()" id="startButton">▶️ RUN ANALYSIS &amp;amp; START MONITORING</button>
+
+        <div id="status">Initializing System...</div>
+
         <div class="results-area">
-            <h2>🚨 Trade Signals</h2>
+            <h2>📈 Generated Trading Signals</h2>
             <div id="signalsOutput">
-                <p style="text-align: center;">Run the generator to see signals...</p>
+                <p style="text-align: center; color: #999;">Click 'RUN ANALYSIS' to begin fetching data and generating trade signals.</p>
             </div>
         </div>
     </div>
 
     <script>
         // =================================================================
-        // 1. API HANDLERS (Fetchers)
+        // 1. GLOBAL STATE &amp;amp; CONFIGURATION
+        // =================================================================
+        let candleHistory = [];
+        let macroDataCache = null;
+        const HISTORY_BUFFER_SIZE = 60; // Keep last 60 minutes of data
+        const INDICATOR_PERIOD = 14;
+        const POLLING_INTERVAL_MS = 60000; // Refreshing every 60 seconds for near real-time feel
+
+        // =================================================================
+        // 2. API HANDLERS (Fetching Data)
         // =================================================================
 
-        /**
-         * Fetches historical K-line data from Binance
-         */
-        async function fetchBinanceData(symbol, interval, lookbackMinutes = 1440) {
-            const url = `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${lookbackMinutes / (interval === '1m' ? 1 : 5)}`;
+        async function fetchBinanceData(symbol, interval) {
+            const apiKey = document.getElementById('apiKey').value;
+            const apiSecret = document.getElementById('apiSecret').value;
+
+            const url = `https://api.binance.com/api/v3/klines?symbol=${symbol}&amp;interval=${interval}&amp;limit=${HISTORY_BUFFER_SIZE}`;
+
             try {
-                const response = await fetch(url);
+                const response = await fetch(url, {
+                    // Since we are using public data, keys are optional but included for robustness
+                    headers: {
+                        'X-MBX-APIKEY': apiKey
+                    }
+                });
                 if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-                const data = await response.json();
-                return data;
+                return await response.json();
             } catch (error) {
                 console.error("Error fetching Binance Data:", error);
-                return null;
+                throw new Error(`Binance Fetch Failed: ${error.message}`);
             }
         }
 
-        /**
-         * Fetches historical data from Yahoo Finance
-         */
         async function fetchYahooData(ticker) {
             const url = `https://query1.finance.yahoo.com/v7/finance/download/${ticker}`;
             try {
                 const response = await fetch(url);
                 if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
                 const text = await response.text();
-                // Yahoo returns CSV, so we need to parse it.
+
+                // CSV Parsing logic
                 const lines = text.trim().split('\n');
                 const headers = lines[0].split(',');
                 const dataRows = lines.slice(1).map(line => line.split(','));
 
-                // Simple mapping for demonstration
                 const result = dataRows.map(row => {
                     let obj = {};
                     headers.forEach((header, i) => {
@@ -182,30 +228,11 @@
 
 
         // =================================================================
-        // 2. INDICATOR ENGINE (Math Functions)
+        // 3. INDICATOR ENGINE (Mathematical Core)
         // =================================================================
 
-        // --- Helper for calculating Average True Range (ATR) ---
-        function calculateATR(closes, high, low, period) {
-            let trSum = 0;
-            let sum = 0;
-            let atr = 0;
-            for (let i = 1; i < closes.length; i++) {
-                // True Range = Max(H-L, |H-PrevClose|, |L-PrevClose|)
-                const tr = Math.max(high[i] - low[i], Math.abs(high[i] - closes[i-1]), Math.abs(low[i] - closes[i-1]));
-                trSum += tr;
-            }
-
-            // Simple moving average calculation for ATR
-            if (closes.length >= period) {
-                let avgTR = trSum / (closes.length - 1); // Approximation
-                return avgTR;
-            }
-            return null;
-        }
-
-        // --- Helper for calculating RSI ---
-        function calculateRSI(closes, period) {
+        // --- RSI Calculation ---
+        function calculateRSI(closes, period = 14) {
             let gains = [];
             let losses = [];
             for (let i = 1; i < closes.length; i++) {
@@ -214,7 +241,6 @@
                 losses.push(Math.max(0, -change));
             }
 
-            // Simple average calculation for the first RSI point
             let avgGain = gains.slice(0, period).reduce((a, b) => a + b, 0) / period;
             let avgLoss = losses.slice(0, period).reduce((a, b) => a + b, 0) / period;
 
@@ -224,179 +250,208 @@
             } else {
                 rs = avgGain / avgLoss;
             }
-            let rsi = 100 - (100 / (1 + rs));
-            return rsi;
+            return 100 - (100 / (1 + rs));
         }
 
+        // --- ATR Calculation (Simple implementation) ---
+        function calculateATR(closes, highs, lows, period = 14) {
+            if (closes.length < period) return null;
+
+            let trSum = 0;
+            for (let i = 1; i < closes.length; i++) {
+                const tr = Math.max(
+                    highs[i] - lows[i], 
+                    Math.abs(highs[i] - closes[i-1]), 
+                    Math.abs(lows[i] - closes[i-1])
+                );
+                trSum += tr;
+            }
+            return trSum / Math.max(1, closes.length - 1);
+        }
+
+
         // =================================================================
-        // 3. SIGNAL GENERATOR (The Brain)
+        // 4. SIGNAL GENERATOR (The Brain)
         // =================================================================
 
-        function generateSignal(cryptoData, yahooData) {
-            if (!cryptoData || !cryptoData.length) return null;
-
-            // Extract data arrays from Binance Klines
-            const klines = cryptoData.map(k => {
-                // Klines format: [Open Time, Open, High, Low, Close, Volume, ...]
-                return {
-                    time: k[0],
-                    open: parseFloat(k[1]),
-                    high: parseFloat(k[2]),
-                    low: parseFloat(k[3]),
-                    close: parseFloat(k[4]),
-                    volume: parseFloat(k[5])
-                };
-            }).filter(k => k.close !== 0); // Filter out zero entries
-
-            if (klines.length < 20) {
-                return { message: "Not enough data points to calculate robust indicators.", type: "NEUTRAL" };
+        function generateSignal(symbol, indicators, macroData) {
+            if (!indicators || !indicators.RSI) {
+                return { message: "Insufficient data points for indicator calculation.", type: "NEUTRAL" };
             }
 
-            // 1. Run Indicators
-            const closes = klines.map(k => k.close);
-            const highs = klines.map(k => k.high);
-            const lows = klines.map(k => k.low);
+            const { RSI, ATR, LastClose } = indicators;
 
-            // Simplified: Use the last calculated value
-            const rsiValue = calculateRSI(closes, 14); 
-            const atrValue = calculateATR(closes, highs, lows, 14);
+            // --- DARK METHOD LOGIC (Sentiment &amp;amp; Edge) ---
+            let macroModifier = 1.0;
+            let sentimentConfirmed = false;
 
-            // 2. Feature Integration (Simplified Macro Check)
-            let macroModifier = 1; // Default multiplier
-            if (yahooData && yahooData.length > 0) {
-                // Simple check: If S&P 500 (or DXY) is trending up sharply, we increase our required RSI trigger level
-                const lastSPS = yahooData[yahooData.length - 1];
-                // Check if the last closing price is higher than the first (simple trend)
-                if (lastSPS && parseFloat(lastSPS.Close) > parseFloat(yahooData[0].Close)) {
-                    console.log("Macro Trend Detected: Risk-On/Off Sentiment Applied.");
-                    macroModifier = 1.2; // Be more conservative if macro is strong
+            if (macroData) {
+                const macroChange = parseFloat(macroData.Close) - parseFloat(macroData.Open);
+
+                // Check for Risk-On (Positive macro momentum)
+                if (macroChange / parseFloat(macroData.Open) > 0.005) {
+                    macroModifier = 1.2;
+                    sentimentConfirmed = true;
+                } else if (macroChange / parseFloat(macroData.Open) < -0.005) {
+                    macroModifier = 1.1;
+                    sentimentConfirmed = true;
                 }
             }
 
-            // 3. Signal Logic (Thresholds based on RSI and Macro Modifier)
-            const RSI_BUY_THRESHOLD = 25 / macroModifier; 
-            const RSI_SELL_THRESHOLD = 75 / macroModifier; 
-            const ATR_MULTIPLIER_SL = 2;
-            const ATR_MULTIPLIER_TP = 4;
+            // --- Trading Rules based on RSI adjusted by Sentiment ---
+            const RSI_BUY_THRESHOLD = 25 / macroModifier;
+            const RSI_SELL_THRESHOLD = 75 / macroModifier;
+            const ATR_MULTIPLIER_SL = 2.5;
+            const ATR_MULTIPLIER_TP = 4.0;
 
             let signal = null;
             let signalType = "NEUTRAL";
 
-            if (rsiValue <= RSI_BUY_THRESHOLD) {
-                // Oversold condition met
-                signalType = "LONG";
-
-                // Calculate risk parameters based on current volatility (ATR)
-                const entry = klines[klines.length - 1].close;
-                const sl = entry - (ATR_MULTIPLIER_SL * atrValue);
-                const tp = entry + (ATR_MULTIPLIER_TP * atrValue);
-
-                signal = {
-                    signal_type: "LONG",
-                    entry_price: parseFloat(entry.toFixed(2)),
-                    stop_loss: parseFloat(sl.toFixed(2)),
-                    take_profit: parseFloat(tp.toFixed(2)),
-                    confidence: (100 - Math.abs(rsiValue - 50) * 2) / 2 // Simple confidence based on how far from center
-                };
-
-            } else if (rsiValue >= RSI_SELL_THRESHOLD) {
-                // Overbought condition met
-                signalType = "SHORT";
-
-                const entry = klines[klines.length - 1].close;
-                const sl = entry + (ATR_MULTIPLIER_SL * atrValue);
-                const tp = entry - (ATR_MULTIPLIER_TP * atrValue);
-
-                 signal = {
-                    signal_type: "SHORT",
-                    entry_price: parseFloat(entry.toFixed(2)),
-                    stop_loss: parseFloat(sl.toFixed(2)),
-                    take_profit: parseFloat(tp.toFixed(2)),
-                    confidence: (100 - Math.abs(rsiValue - 50) * 2) / 2
-                };
+            if (RSI < RSI_BUY_THRESHOLD) {
+                // OVERSOLD detected AND sentiment confirms edge
+                if (sentimentConfirmed || macroModifier > 1.0) {
+                    signalType = "BUY";
+                    const sl = LastClose - (ATR_MULTIPLIER_SL * ATR);
+                    const tp = LastClose + (ATR_MULTIPLIER_TP * ATR);
+                    signal = { 
+                        ENTRY: LastClose, 
+                        SL: sl, 
+                        TP: tp, 
+                        CONF: (100 - Math.abs(RSI - 50) * 2) / 2 
+                    };
+                }
+            } else if (RSI > RSI_SELL_THRESHOLD) {
+                // OVERBOUGHT detected AND sentiment confirms edge
+                if (sentimentConfirmed) {
+                    signalType = "SELL";
+                    const sl = LastClose + (ATR_MULTIPLIER_SL * ATR);
+                    const tp = LastClose - (ATR_MULTIPLIER_TP * ATR);
+                    signal = { 
+                        ENTRY: LastClose, 
+                        SL: sl, 
+                        TP: tp, 
+                        CONF: (100 - Math.abs(RSI - 50) * 2) / 2 
+                    };
+                }
             }
 
             return { signal: signal, type: signalType };
         }
 
+        // =================================================================
+        // 5. DISPLAY &amp;amp; CONTROL
+        // =================================================================
+
+        function displayResults(result, symbol, macroTicker) {
+            const outputDiv = document.getElementById('signalsOutput');
+            let htmlContent = '';
+
+            if (result.message) {
+                htmlContent = `&lt;div class="signal-card NEUTRAL"&gt;&amp;lt;h3 style="color:#ff9800;"&amp;gt;STATUS ALERT&amp;lt;/h3&gt;&amp;lt;p&amp;gt;${result.message}&amp;lt;/p&amp;gt;&amp;lt;/div&gt;`;
+            } else if (result.signal) {
+                const { signal, type } = result;
+                const confidencePercent = (signal.CONF * 100).toFixed(1);
+
+                const card = `
+                    &amp;lt;div class="signal-card ${type}"&amp;gt;
+                        &amp;lt;h3&amp;gt;${type} SIGNAL TRIGGERED&amp;lt;/h3&amp;gt;
+                        &amp;lt;div class="details"&amp;gt;
+                            &amp;lt;p&amp;gt;&amp;lt;span class="detail-label"&amp;gt;Asset:&amp;lt;/span&amp;gt; ${symbol}&amp;lt;/p&amp;gt;
+                            &amp;lt;p&amp;gt;&amp;lt;span class="detail-label"&amp;gt;Macro Ref:&amp;lt;/span&amp;gt; ${macroTicker}&amp;lt;/p&gt;
+                            &amp;lt;hr style="border-color: #555;"&amp;gt;
+                            &amp;lt;p&amp;gt;&amp;lt;span class="detail-label"&amp;gt;ENTRY PRICE:&amp;lt;/span&amp;gt; $${signal.ENTRY.toFixed(2)}&amp;lt;/p&gt;
+                            &amp;lt;p&amp;gt;&amp;lt;span class="detail-label"&amp;gt;STOP LOSS (SL):&amp;lt;/span&amp;gt; $${signal.SL.toFixed(2)}&amp;lt;/p&gt;
+                            &amp;lt;p&amp;gt;&amp;lt;span class="detail-label"&amp;gt;TAKE PROFIT (TP):&amp;lt;/span&amp;gt; $${signal.TP.toFixed(2)}&amp;lt;/p&gt;
+                            &amp;lt;p&amp;gt;&amp;lt;strong style="color: #00ff99;"&amp;gt;CONFIDENCE LEVEL:&amp;lt;/strong&amp;gt; ${confidencePercent}%&amp;lt;/p&gt;
+                        &amp;lt;/div&amp;gt;
+                    &amp;lt;/div&amp;gt;
+                `;
+                htmlContent = card;
+            } else {
+                htmlContent = `&amp;lt;div class="signal-card NEUTRAL"&amp;gt;&amp;lt;h3 style="color:#ff9800;"&amp;gt;STATUS: NEUTRAL&amp;lt;/h3&amp;gt;&amp;lt;p&amp;gt;Market is currently balanced or sentiment edge is not strong enough. Waiting...&amp;lt;/p&amp;gt;&amp;lt;/div&amp;gt;`;
+            }
+
+            outputDiv.innerHTML = htmlContent;
+            document.getElementById('status').textContent = "✅ Analysis cycle complete. Next check in 60 seconds...";
+        }
 
         // =================================================================
-        // 4. MAIN EXECUTION FUNCTION
+        // 6. MAIN CONTROL LOOP
         // =================================================================
 
         async function runAnalysis() {
             const symbol = document.getElementById('symbol').value;
-            const timeframe = document.getElementById('timeframe').value;
+            const interval = '1m';
             const macroTicker = document.getElementById('macroTicker').value;
-            const outputDiv = document.getElementById('signalsOutput');
-            const statusElement = document.getElementById('status');
 
-            outputDiv.innerHTML = '<p style="text-align: center;">Analyzing data... Please wait...</p>';
-            statusElement.textContent = "Fetching data from Binance & Yahoo...";
+            document.getElementById('status').textContent = "Initiating Data Pipeline...";
+            document.getElementById('signalsOutput').innerHTML = '&lt;p style="text-align: center;"&gt;Fetching data from Binance &amp;amp; Yahoo...&amp;lt;/p&gt;';
 
             try {
-                // --- Step 1: Fetch Data ---
-                const binanceDataPromise = fetchBinanceData(symbol, timeframe);
-                const yahooDataPromise = fetchYahooData(macroTicker);
+                // --- Phase 1: Fetch Macro Data (Check Cache first) ---
+                let macroData;
+                if (macroDataCache) {
+                    macroData = macroDataCache;
+                    document.getElementById('status').textContent = "Using cached Macro Data.";
+                } else {
+                    macroData = await fetchYahooData(macroTicker);
+                    macroDataCache = macroData; // Cache it
+                    document.getElementById('status').textContent = "Macro Data Fetched &amp;amp; Cached.";
+                }
 
-                const [cryptoData, yahooData] = await Promise.all([binanceDataPromise, yahooDataPromise]);
+                // --- Phase 2: Fetch Crypto Data ---
+                const klinesData = await fetchBinanceData(symbol, interval);
 
-                // --- Step 2: Process and Generate ---
-                statusElement.textContent = "Processing indicators and generating signals...";
-                const analysisResult = generateSignal(cryptoData, yahooData);
+                if (!klinesData || klinesData.length === 0) {
+                     throw new Error("Binance returned no data. Check symbol or connection.");
+                }
 
-                // --- Step 3: Display Results ---
-                displayResults(analysisResult, symbol, timeframe, macroTicker);
+                // --- Phase 3: Update History Buffer ---
+                // Only take the latest closed candle to append to the history
+                const latestKline = klinesData[klinesData.length - 1];
+                const newCandle = {
+                    time: parseInt(latestKline[0]),
+                    open: parseFloat(latestKline[1]),
+                    high: parseFloat(latestKline[2]),
+                    low: parseFloat(latestKline[3]),
+                    close: parseFloat(latestKline[4]),
+                    volume: parseFloat(latestKline[5])
+                };
+
+                candleHistory.push(newCandle);
+                if (candleHistory.length > HISTORY_BUFFER_SIZE) {
+                    candleHistory.shift(); // Keep the buffer size manageable
+                }
+
+                // --- Phase 4: Generate Signal ---
+                const indicators = {
+                    RSI: calculateRSI(candleHistory.map(k => k.close)),
+                    ATR: calculateATR(candleHistory.map(k => k.close), candleHistory.map(k => k.high), candleHistory.map(k => k.low)),
+                    LastClose: candleHistory[candleHistory.length - 1].close
+                };
+
+                const result = generateSignal(symbol, indicators, macroDataCache);
+
+                // --- Phase 5: Display ---
+                displayResults(result, symbol, macroTicker);
+
+                // --- Automatic Looping for "Real-Time" Effect ---
+                let intervalTimer = setInterval(() => runAnalysis(), POLLING_INTERVAL_MS); 
+                console.log(`\n*** Auto-Monitoring Cycle Started. Next check in ${POLLING_INTERVAL_MS/1000}s. ***`);
 
             } catch (e) {
-                statusElement.textContent = `FATAL ERROR: ${e.message}`;
-                outputDiv.innerHTML = `<p style="color: red;">Error running analysis. Check your API inputs or console for details.</p>`;
-                console.error("Overall Execution Failure:", e);
+                document.getElementById('status').textContent = `❌ FATAL ERROR: ${e.message}`;
+                document.getElementById('signalsOutput').innerHTML = `<p style="color: red; font-weight: bold;">ERROR: ${e.message}</p>`;
             }
         }
 
-        function displayResults(analysisResult, symbol, timeframe, macroTicker) {
-            const outputDiv = document.getElementById('signalsOutput');
-            let htmlContent = '';
+        // Attach the function to the button
+        document.getElementById('startButton').addEventListener('click', runAnalysis);
 
-            if (analysisResult.message) {
-                // Case: Not enough data
-                htmlContent = `<div class="signal-card NEUTRAL"><h3>STATUS ALERT</h3><p>${analysisResult.message}</p></div>`;
-            } else if (analysisResult.signal) {
-                // Case: Signal Generated
-                const { signal, type } = analysisResult;
-
-                let signalColorClass = type;
-
-                const card = `
-                    <div class="signal-card ${signalColorClass}">
-                        <h3>🔥 ${type} SIGNAL DETECTED</h3>
-                        <div class="details">
-                            <p><span class="detail-label">Asset:</span> ${symbol}</p>
-                            <p><span class="detail-label">Timeframe:</span> ${timeframe}</p>
-                            <p><span class="detail-label">Macro Influence:</span> ${macroTicker}</p>
-                            <hr style="border-color: #555;">
-                            <p><span class="detail-label">ENTRY PRICE:</span> $${signal.entry_price.toLocaleString()}</p>
-                            <p><span class="detail-label">STOP LOSS (SL):</span> $${signal.stop_loss.toLocaleString()}</p>
-                            <p><span class="detail-label">TAKE PROFIT (TP):</span> $${signal.take_profit.toLocaleString()}</p>
-                            <p><strong>Confidence:</strong> ${(signal.confidence * 100).toFixed(1)}%</p>
-                        </div>
-                    </div>
-                `;
-                htmlContent = card;
-            } else {
-                // Case: Neutral
-                htmlContent = `<div class="signal-card NEUTRAL"><h3>STATUS: NEUTRAL</h3><p>No strong momentum or macro signal detected at this time. Waiting for clearer entry points.</p></div>`;
-            }
-
-            outputDiv.innerHTML = htmlContent;
-            document.getElementById('status').textContent = "✅ Analysis complete. Signals updated.";
-        }
-
-        // Initialize on load (optional)
-        document.addEventListener('DOMContentLoaded', () => {
+        // Initial load action
+        window.onload = () => {
             runAnalysis();
-        });
+        };
     </script>
 </body>
 </html>
